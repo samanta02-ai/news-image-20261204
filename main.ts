@@ -11,9 +11,11 @@
 // always produce the same output bytes, so two runs write identical files.
 //
 // Local check (the grader uses /output; locally point it at a temp dir):
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+//   MAKEFUN_OUTPUT_DIR=out node main.ts
+// (the program creates the output directory itself when it is missing,
+// so there is no need to mkdir it first)
 
-import { copyFileSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const IMAGE = new URL('./entry.png', import.meta.url);
@@ -30,6 +32,7 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
+mkdirSync(OUT_DIR, { recursive: true });
 copyFileSync(IMAGE, DEST);
 const dims = imageDimensions(bytes)!;
 console.error(`ok: ${DEST} (${bytes.length} bytes, ${dims.width}x${dims.height})`);
